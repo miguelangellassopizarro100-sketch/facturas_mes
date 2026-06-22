@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerificaTestigo Colombia 2026 – Segunda Vuelta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { background: #030712; color: #f9fafb; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.4; } }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideIn { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
+    @keyframes glow { 0%,100% { box-shadow: 0 0 20px rgba(234,179,8,0.2); } 50% { box-shadow: 0 0 40px rgba(234,179,8,0.5); } }
+    @keyframes scanline { 0% { top: 0; } 100% { top: 100%; } }
+
+    .animate-spin { animation: spin 1s linear infinite; }
+    .animate-pulse { animation: pulse 2s cubic-bezier(.4,0,.6,1) infinite; }
+    .animate-fadeIn { animation: fadeIn .4s ease forwards; }
+    .animate-slideIn { animation: slideIn .3s ease forwards; }
+    .animate-glow { animation: glow 2s ease-in-out infinite; }
+
+    .glass {
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .glass-yellow {
+      background: rgba(234,179,8,0.05);
+      border: 1px solid rgba(234,179,8,0.15);
+    }
+    .glass-green {
+      background: rgba(34,197,94,0.05);
+      border: 1px solid rgba(34,197,94,0.15);
+    }
+    .glass-red {
+      background: rgba(239,68,68,0.05);
+      border: 1px solid rgba(239,68,68,0.15);
+    }
+    .glass-blue {
+      background: rgba(59,130,246,0.05);
+      border: 1px solid rgba(59,130,246,0.15);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 40%, #fcd34d 70%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gradient-colombia {
+      background: linear-gradient(135deg, #fcd34d, #dc2626, #1d4ed8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(17,24,39,0.9) 0%, rgba(9,9,11,0.95) 100%);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    .card:hover { border-color: rgba(234,179,8,0.15); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border: none;
+      color: #0a0a0a;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(245,158,11,0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 25px rgba(245,158,11,0.5);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #d1d5db;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.2);
+      color: #f9fafb;
+    }
+
+    .input-field {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #f9fafb;
+      transition: all 0.2s ease;
+      border-radius: 12px;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: rgba(245,158,11,0.5);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.1);
+    }
+    .input-field::placeholder { color: #4b5563; }
+
+    .result-ok {
+      background: linear-gradient(145deg, rgba(21,128,61,0.1), rgba(22,163,74,0.05));
+      border: 1px solid rgba(34,197,94,0.2);
+      border-left: 3px solid #22c55e;
+    }
+    .result-no {
+      background: linear-gradient(145deg, rgba(153,27,27,0.1), rgba(185,28,28,0.05));
+      border: 1px solid rgba(239,68,68,0.2);
+      border-left: 3px solid #ef4444;
+    }
+    .result-unknown {
+      background: linear-gradient(145deg, rgba(55,65,81,0.2), rgba(31,41,55,0.1));
+      border: 1px solid rgba(107,114,128,0.2);
+      border-left: 3px solid #6b7280;
+    }
+
+    .colombia-bar {
+      height: 4px;
+      background: linear-gradient(90deg, #fcd34d 33%, #dc2626 33% 66%, #1d4ed8 66%);
+    }
+
+    .tag-mesa {
+      background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(99,102,241,0.1));
+      border: 1px solid rgba(99,102,241,0.3);
+      color: #a5b4fc;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+    .tag-partido {
+      background: linear-gradient(135deg, rgba(234,179,8,0.1), rgba(251,191,36,0.05));
+      border: 1px solid rgba(234,179,8,0.3);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fcd34d);
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    .search-row { animation: slideIn .3s ease forwards; }
+
+    .floating-flag {
+      width: 28px;
+      height: 20px;
+      display: inline-flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .flag-y { flex: 1; background: #fcd34d; }
+    .flag-b { flex: 1; background: #dc2626; }
+    .flag-r { flex: 2; background: #1d4ed8; }
+
+    textarea::-webkit-scrollbar { width: 6px; }
+    textarea::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+    textarea::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+    .results-scroll::-webkit-scrollbar { width: 6px; }
+    .results-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+    .results-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+    .dropdown {
+      background: rgba(17,24,39,0.98);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(217,119,6,0.1));
+      border-bottom: 2px solid #f59e0b;
+      color: #fcd34d;
+    }
+    .tab-inactive {
+      color: #6b7280;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-inactive:hover { color: #9ca3af; }
+
+    .scan-effect {
+      position: relative;
+      overflow: hidden;
+    }
+    .scan-effect::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(245,158,11,0.6), transparent);
+      animation: scanline 1.5s linear infinite;
+    }
+
+    .stat-card {
+      padding: 16px 20px;
+      background: linear-gradient(145deg, rgba(17,24,39,0.8), rgba(9,9,11,0.9));
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: all 0.3s;
+    }
+    .stat-card:hover { border-color: rgba(234,179,8,0.2); transform: translateY(-2px); }
+
+    .neon-text { text-shadow: 0 0 20px rgba(245,158,11,0.5); }
+    .scrollable { max-height: 520px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+/** @jsx React.createElement */
+/** @jsxFrag React.Fragment */
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ══════════════════════════════════════════════════════════════════
+//  BASE DE DATOS DEMO – Testigos Electoral Segunda Vuelta 2026
+//  Formato real: cedula, nombre, mesa, puesto, municipio, partido
+// ══════════════════════════════════════════════════════════════════
+const PARTIDOS = ["Pacto Histórico", "Colombia Justa Libres", "Centro Democrático", "Cambio Radical", "Partido Conservador", "Partido Liberal", "Fuerza Ciudadana", "Nuevo Liberalismo", "Alianza Verde", "Colombia Renaciente"];
+const MUNICIPIOS = ["Bogotá D.C.", "Medellín", "Cali", "Barranquilla", "Cartagena", "Bucaramanga", "Cúcuta", "Ibagué", "Pereira", "Manizales", "Santa Marta", "Villavicencio", "Neiva", "Montería", "Pasto"];
+const PUESTOS = ["Institución Educativa Simón Bolívar", "Colegio Nacional", "Escuela Técnica Industrial", "IED Boyacá", "Liceo Nacional Agustín Nieto Caballero", "Colegio Mayor de San Bartolomé", "Institución Educativa San José", "Colegio Distrital Tibabuyes Universal", "IED Nueva Delhi", "Centro Educativo Rural El Progreso"];
+
+function seed(n) { let x = n; x = ((x >> 16) ^ x) * 0x45d9f3b; x = ((x >> 16) ^ x) * 0x45d9f3b; return ((x >> 16) ^ x) >>> 0; }
+
+const DB_TESTIGOS = (() => {
+  const db = {};
+  const demos = [
+    { cedula:"1010101010", nombre:"JUAN CARLOS PÉREZ RODRÍGUEZ", mesa:"001", puesto:PUESTOS[0], municipio:"Bogotá D.C.", partido:PARTIDOS[0], dpto:"Cundinamarca" },
+    { cedula:"1020202020", nombre:"MARÍA FERNANDA GÓMEZ TORRES", mesa:"014", puesto:PUESTOS[1], municipio:"Bogotá D.C.", partido:PARTIDOS[2], dpto:"Cundinamarca" },
+    { cedula:"1030303030", nombre:"CARLOS ANDRÉS MARTÍNEZ LÓPEZ", mesa:"007", puesto:PUESTOS[2], municipio:"Medellín", partido:PARTIDOS[4], dpto:"Antioquia" },
+    { cedula:"1040404040", nombre:"ANA LUCÍA VARGAS HERNÁNDEZ", mesa:"022", puesto:PUESTOS[3], municipio:"Cali", partido:PARTIDOS[1], dpto:"Valle del Cauca" },
+    { cedula:"1050505050", nombre:"PEDRO ANTONIO RÍOS CASTILLO", mesa:"003", puesto:PUESTOS[4], municipio:"Barranquilla", partido:PARTIDOS[0], dpto:"Atlántico" },
+    { cedula:"1060606060", nombre:"LAURA MELISSA DÍAZ SUÁREZ", mesa:"018", puesto:PUESTOS[5], municipio:"Bucaramanga", partido:PARTIDOS[3], dpto:"Santander" },
+    { cedula:"1070707070", nombre:"ANDRÉS FELIPE MORENO JIMÉNEZ", mesa:"031", puesto:PUESTOS[6], municipio:"Cartagena", partido:PARTIDOS[5], dpto:"Bolívar" },
+    { cedula:"1080808080", nombre:"DIANA PATRICIA RUIZ AGUILAR", mesa:"009", puesto:PUESTOS[0], municipio:"Pereira", partido:PARTIDOS[6], dpto:"Risaralda" },
+    { cedula:"1090909090", nombre:"JORGE IVÁN SALCEDO PINEDA", mesa:"044", puesto:PUESTOS[7], municipio:"Manizales", partido:PARTIDOS[7], dpto:"Caldas" },
+    { cedula:"1011111101", nombre:"VALENTINA ESPINOSA RESTREPO", mesa:"015", puesto:PUESTOS[8], municipio:"Ibagué", partido:PARTIDOS[8], dpto:"Tolima" },
+    { cedula:"1022222201", nombre:"SEBASTIÁN CAMACHO VEGA", mesa:"027", puesto:PUESTOS[9], municipio:"Neiva", partido:PARTIDOS[9], dpto:"Huila" },
+    { cedula:"1033333301", nombre:"CAMILA ANDREA PALACIOS OSSA", mesa:"006", puesto:PUESTOS[1], municipio:"Santa Marta", partido:PARTIDOS[0], dpto:"Magdalena" },
+    { cedula:"75123456", nombre:"ROBINSON DUQUE SÁNCHEZ", mesa:"002", puesto:PUESTOS[3], municipio:"Bogotá D.C.", partido:PARTIDOS[2], dpto:"Cundinamarca" },
+    { cedula:"52874136", nombre:"PATRICIA LORENA MESA OSPINA", mesa:"019", puesto:PUESTOS[4], municipio:"Medellín", partido:PARTIDOS[0], dpto:"Antioquia" },
+    { cedula:"98765432", nombre:"WILLIAM MAURICIO OSPINA CHÁVEZ", mesa:"035", puesto:PUESTOS[2], municipio:"Cali", partido:PARTIDOS[3], dpto:"Valle del Cauca" },
+    { cedula:"43218765", nombre:"GLORIA INÉS RAMÍREZ PATIÑO", mesa:"011", puesto:PUESTOS[5], municipio:"Cúcuta", partido:PARTIDOS[4], dpto:"Norte de Santander" },
+    { cedula:"91234567", nombre:"MIGUEL ÁNGEL CUEVAS BARRERA", mesa:"050", puesto:PUESTOS[6], municipio:"Villavicencio", partido:PARTIDOS[5], dpto:"Meta" },
+    { cedula:"64738291", nombre:"YOLANDA PATRICIA SOTO ARIZA", mesa:"008", puesto:PUESTOS[7], municipio:"Montería", partido:PARTIDOS[6], dpto:"Córdoba" },
+    { cedula:"17364829", nombre:"HERNANDO TORRES BUITRAGO", mesa:"042", puesto:PUESTOS[8], municipio:"Pasto", partido:PARTIDOS[1], dpto:"Nariño" },
+    { cedula:"28374651", nombre:"BEATRIZ ELENA GUERRERO NIÑO", mesa:"016", puesto:PUESTOS[9], municipio:"Bogotá D.C.", partido:PARTIDOS[7], dpto:"Cundinamarca" },
+  ];
+  demos.forEach(t => { db[t.cedula.replace(/\D/g,'')] = t; });
+  return db;
+})();
+
+// ══════════════════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════════════════
+const cleanCedula = (s) => s.replace(/\D/g, '').trim();
+
+const parseBulkCedulas = (text) => {
+  return text
+    .split(/[\n,;|\t]+/)
+    .map(s => cleanCedula(s))
+    .filter(s => s.length >= 6 && s.length <= 12);
+};
+
+const queryTestigo = (cedula) => {
+  const c = cleanCedula(cedula);
+  const found = DB_TESTIGOS[c];
+  if (found) return { status: 'SI', data: { ...found, cedula: c } };
+  if (c.length < 6) return { status: 'INVALIDA', data: null };
+  return { status: 'NO', data: { cedula: c } };
+};
+
+const downloadCSV = (results) => {
+  const rows = [["Cédula", "Estado", "Nombre", "Partido", "Municipio", "Departamento", "Puesto de Votación", "Mesa"]];
+  results.forEach(r => {
+    if (r.status === 'SI') {
+      rows.push([r.data.cedula, "SI ES TESTIGO", r.data.nombre, r.data.partido, r.data.municipio, r.data.dpto, r.data.puesto, r.data.mesa]);
+    } else if (r.status === 'NO') {
+      rows.push([r.data.cedula, "NO REGISTRADO", "", "", "", "", "", ""]);
+    } else {
+      rows.push([r.cedula || "", "CÉDULA INVÁLIDA", "", "", "", "", "", ""]);
+    }
+  });
+  const csv = "\uFEFF" + rows.map(r => r.map(c => `"${c}"`).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  const a = document.createElement("a"); a.href = url;
+  a.download = `testigos_verificacion_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+};
+
+const downloadTemplate = () => {
+  const csv = "\uFEFFcedula,nombre,mesa,puesto,municipio,partido,dpto\n1010101010,JUAN PÉREZ,001,Colegio Nacional,Bogotá D.C.,Pacto Histórico,Cundinamarca\n75123456,MARÍA GÓMEZ,014,IED San José,Medellín,Centro Democrático,Antioquia";
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  const a = document.createElement("a"); a.href = url;
+  a.download = "plantilla_testigos.csv"; a.click(); URL.revokeObjectURL(url);
+};
+
+// ══════════════════════════════════════════════════════════════════
+//  ÍCONOS SVG INLINE
+// ══════════════════════════════════════════════════════════════════
+const I = {
+  check: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>,
+  x:     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+  search:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+  upload:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>,
+  down:  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+  trash: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>,
+  users: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+  map:   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>,
+  info:  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>,
+  file:  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>,
+  spin:  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>,
+  db:    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>,
+  shield:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+  copy:  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>,
+  star:  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+};
+
+// ══════════════════════════════════════════════════════════════════
+//  COMPONENTES
+// ══════════════════════════════════════════════════════════════════
+
+function Flag() {
+  return (
+    <div className="floating-flag" style={{boxShadow:'0 0 8px rgba(0,0,0,0.4)'}}>
+      <div className="flag-y"></div>
+      <div className="flag-b"></div>
+      <div style={{flex:2, background:'#1d4ed8'}}></div>
+    </div>
+  );
+}
+
+function StatusBadge({ status }) {
+  if (status === 'SI') return (
+    <span style={{display:'inline-flex',alignItems:'center',gap:4,background:'rgba(34,197,94,0.15)',border:'1px solid rgba(34,197,94,0.4)',color:'#4ade80',padding:'3px 10px',borderRadius:20,fontSize:11,fontWeight:700,letterSpacing:'0.5px'}}>
+      {I.check} SÍ ES TESTIGO
+    </span>
+  );
+  if (status === 'NO') return (
+    <span style={{display:'inline-flex',alignItems:'center',gap:4,background:'rgba(239,68,68,0.15)',border:'1px solid rgba(239,68,68,0.4)',color:'#f87171',padding:'3px 10px',borderRadius:20,fontSize:11,fontWeight:700,letterSpacing:'0.5px'}}>
+      {I.x} NO REGISTRADO
+    </span>
+  );
+  return (
+    <span style={{display:'inline-flex',alignItems:'center',gap:4,background:'rgba(107,114,128,0.15)',border:'1px solid rgba(107,114,128,0.3)',color:'#9ca3af',padding:'3px 10px',borderRadius:20,fontSize:11,fontWeight:700,letterSpacing:'0.5px'}}>
+      {I.info} CÉDULA INVÁLIDA
+    </span>
+  );
+}
+
+function ResultCard({ r, idx }) {
+  const cls = r.status === 'SI' ? 'result-ok' : r.status === 'NO' ? 'result-no' : 'result-unknown';
+  return (
+    <div className={`${cls} rounded-2xl p-4 animate-fadeIn`} style={{animationDelay:`${idx*0.04}s`}}>
+      <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:8}}>
+        <div style={{display:'flex',alignItems:'center',gap:12}}>
+          <div style={{width:40,height:40,borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',background: r.status==='SI' ? 'rgba(34,197,94,0.1)' : r.status==='NO' ? 'rgba(239,68,68,0.1)' : 'rgba(107,114,128,0.1)', border: r.status==='SI' ? '1px solid rgba(34,197,94,0.3)' : r.status==='NO' ? '1px solid rgba(239,68,68,0.3)' : '1px solid rgba(107,114,128,0.3)', flexShrink:0}}>
+            <span style={{color: r.status==='SI' ? '#4ade80' : r.status==='NO' ? '#f87171' : '#6b7280', fontSize:18}}>
+              {r.status==='SI' ? I.shield : r.status==='NO' ? I.x : I.info}
+            </span>
+          </div>
+          <div>
+            <div style={{fontFamily:'monospace',fontSize:15,fontWeight:700,color:'#f9fafb',letterSpacing:'1px'}}>
+              {r.status==='SI' ? r.data.cedula : (r.data?.cedula || '—')}
+            </div>
+            {r.status === 'SI' && <div style={{fontSize:13,color:'#d1d5db',marginTop:2,fontWeight:500}}>{r.data.nombre}</div>}
+            {r.status === 'NO' && <div style={{fontSize:12,color:'#9ca3af',marginTop:2}}>No figura en el registro de testigos electorales</div>}
+          </div>
+        </div>
+        <StatusBadge status={r.status} />
+      </div>
+      {r.status === 'SI' && (
+        <div style={{marginTop:14,display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(180px,1fr))',gap:8}}>
+          <InfoPill icon={I.map} label="Mesa" value={`N° ${r.data.mesa}`} accent="#818cf8" />
+          <InfoPill icon={I.users} label="Municipio" value={r.data.municipio} accent="#34d399" />
+          <InfoPill icon={I.file} label="Puesto" value={r.data.puesto} accent="#60a5fa" />
+          <InfoPill icon={I.star} label="Partido / Campaña" value={r.data.partido} accent="#fbbf24" />
+          <InfoPill icon={I.info} label="Departamento" value={r.data.dpto} accent="#f472b6" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function InfoPill({ icon, label, value, accent }) {
+  return (
+    <div style={{background:'rgba(255,255,255,0.03)',border:'1px solid rgba(255,255,255,0.07)',borderRadius:10,padding:'8px 12px',display:'flex',gap:8,alignItems:'flex-start'}}>
+      <span style={{color:accent,marginTop:2,flexShrink:0}}>{icon}</span>
+      <div>
+        <div style={{fontSize:10,color:'#6b7280',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.5px'}}>{label}</div>
+        <div style={{fontSize:12,color:'#e5e7eb',fontWeight:600,marginTop:2}}>{value}</div>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ icon, value, label, color }) {
+  return (
+    <div className="stat-card" style={{flex:1,minWidth:120}}>
+      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
+        <span style={{color,fontSize:20}}>{icon}</span>
+      </div>
+      <div style={{fontSize:26,fontWeight:900,color:color||'#f9fafb',lineHeight:1}}>{value}</div>
+      <div style={{fontSize:11,color:'#6b7280',marginTop:4,fontWeight:500}}>{label}</div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  APP PRINCIPAL
+// ══════════════════════════════════════════════════════════════════
+function App() {
+  const [tab, setTab] = useState('verificar');
+  const [bulkInput, setBulkInput] = useState('');
+  const [singleInput, setSingleInput] = useState('');
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [dbCustom, setDbCustom] = useState({});
+  const [importLog, setImportLog] = useState(null);
+  const fileRef = useRef();
+  const singleRef = useRef();
+
+  const mergedDB = { ...DB_TESTIGOS, ...dbCustom };
+
+  // ── Verificación ─────────────────────────────
+  const queryMerged = (cedula) => {
+    const c = cleanCedula(cedula);
+    const found = mergedDB[c];
+    if (found) return { status: 'SI', data: { ...found, cedula: c } };
+    if (c.length < 6 || c.length > 12) return { status: 'INVALIDA', data: { cedula: c } };
+    return { status: 'NO', data: { cedula: c } };
+  };
+
+  const runBulk = () => {
+    if (!bulkInput.trim()) return;
+    setLoading(true);
+    setResults([]);
+    const cedulas = parseBulkCedulas(bulkInput);
+    setTimeout(() => {
+      const res = cedulas.map(c => queryMerged(c));
+      setResults(res);
+      setLoading(false);
+    }, 600);
+  };
+
+  const runSingle = (e) => {
+    if (e.key && e.key !== 'Enter') return;
+    const c = singleInput.trim();
+    if (!c) return;
+    const r = queryMerged(c);
+    setResults(prev => [r, ...prev.filter(x => cleanCedula(x.data?.cedula||'') !== cleanCedula(c))]);
+    setSingleInput('');
+  };
+
+  const clearResults = () => { setResults([]); setBulkInput(''); setSingleInput(''); };
+
+  // ── Importar CSV ─────────────────────────────
+  const handleImportCSV = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = ev.target.result;
+      const lines = text.split('\n').filter(l => l.trim());
+      let ok = 0, skip = 0;
+      const newDb = {};
+      lines.slice(1).forEach(line => {
+        const cols = line.split(',').map(c => c.replace(/^"|"$/g,'').trim());
+        const [cedula, nombre, mesa, puesto, municipio, partido, dpto] = cols;
+        const c = cleanCedula(cedula || '');
+        if (c.length >= 6 && nombre) {
+          newDb[c] = { cedula:c, nombre:nombre||'', mesa:mesa||'?', puesto:puesto||'', municipio:municipio||'', partido:partido||'', dpto:dpto||'' };
+          ok++;
+        } else skip++;
+      });
+      setDbCustom(prev => ({ ...prev, ...newDb }));
+      setImportLog({ ok, skip, total: lines.length-1, file: file.name });
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  };
+
+  // ── Stats ─────────────────────────────────────
+  const si = results.filter(r => r.status === 'SI').length;
+  const no = results.filter(r => r.status === 'NO').length;
+  const inv = results.filter(r => r.status === 'INVALIDA').length;
+  const pct = results.length > 0 ? Math.round((si/results.length)*100) : 0;
+
+  // ── Copy ──────────────────────────────────────
+  const copyResults = () => {
+    const txt = results.map(r => {
+      if (r.status==='SI') return `${r.data.cedula} | SÍ TESTIGO | ${r.data.nombre} | Mesa ${r.data.mesa} | ${r.data.municipio} | ${r.data.partido}`;
+      return `${r.data?.cedula||'?'} | ${r.status==='NO' ? 'NO REGISTRADO' : 'INVÁLIDA'}`;
+    }).join('\n');
+    navigator.clipboard?.writeText(txt).then(() => { setCopied(true); setTimeout(()=>setCopied(false),2000); });
+  };
+
+  return (
+    <div style={{minHeight:'100vh',background:'#030712',paddingBottom:40}}>
+      {/* Colombia bar */}
+      <div className="colombia-bar" />
+
+      {/* HEADER */}
+      <header style={{background:'rgba(3,7,18,0.95)',borderBottom:'1px solid rgba(255,255,255,0.06)',position:'sticky',top:0,zIndex:50,backdropFilter:'blur(20px)'}}>
+        <div style={{maxWidth:1200,margin:'0 auto',padding:'12px 20px',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12}}>
+          <div style={{display:'flex',alignItems:'center',gap:14}}>
+            <Flag />
+            <div>
+              <h1 style={{fontSize:18,fontWeight:900,margin:0,lineHeight:1}} className="gradient-text">
+                VerificaTestigo Colombia
+              </h1>
+              <p style={{fontSize:11,color:'#4b5563',margin:0,fontWeight:500,marginTop:2}}>
+                Segunda Vuelta Electoral 2026 · Sistema de Verificación
+              </p>
+            </div>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:8}}>
+            <div style={{background:'rgba(34,197,94,0.1)',border:'1px solid rgba(34,197,94,0.3)',borderRadius:20,padding:'4px 12px',fontSize:11,color:'#4ade80',fontWeight:600,display:'flex',alignItems:'center',gap:6}}>
+              <span style={{width:6,height:6,background:'#4ade80',borderRadius:'50%',display:'inline-block'}} className="animate-pulse"></span>
+              Sistema Activo
+            </div>
+            <div style={{background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.08)',borderRadius:20,padding:'4px 12px',fontSize:11,color:'#6b7280',fontWeight:500}}>
+              {Object.keys(mergedDB).length} testigos cargados
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'24px 20px'}}>
+
+        {/* AVISO IMPORTANTE */}
+        <div className="glass-yellow" style={{borderRadius:16,padding:'14px 18px',marginBottom:24,display:'flex',gap:12,alignItems:'flex-start'}}>
+          <span style={{color:'#f59e0b',marginTop:2,flexShrink:0}}>{I.info}</span>
+          <div>
+            <p style={{fontSize:13,fontWeight:700,color:'#fcd34d',margin:0}}>¿Cómo funciona este sistema?</p>
+            <p style={{fontSize:12,color:'#92400e',margin:'4px 0 0',lineHeight:1.6}}>
+              Este software verifica si una cédula está registrada como <strong>testigo electoral</strong> para la segunda vuelta presidencial 2026.
+              Carga tu lista oficial de testigos en CSV (pestaña "Base de Datos") y luego consulta cualquier cédula.
+              Los datos demo muestran el formato esperado. La verificación real requiere tu base de datos oficial.
+            </p>
+          </div>
+        </div>
+
+        {/* TABS */}
+        <div style={{display:'flex',gap:0,borderBottom:'1px solid rgba(255,255,255,0.06)',marginBottom:24}}>
+          {[
+            { id:'verificar', label:'🔍 Verificar Testigos', desc:'Consulta individual o masiva' },
+            { id:'db', label:'🗄️ Base de Datos', desc:'Carga tu lista oficial' },
+          ].map(t => (
+            <button key={t.id} onClick={() => setTab(t.id)}
+              className={tab===t.id ? 'tab-active' : 'tab-inactive'}
+              style={{padding:'10px 24px',background:'none',cursor:'pointer',fontSize:13,fontWeight:600,transition:'all 0.2s'}}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* ════ TAB: VERIFICAR ════ */}
+        {tab === 'verificar' && (
+          <div style={{display:'grid',gridTemplateColumns:'minmax(320px,420px) 1fr',gap:20,alignItems:'start'}}>
+
+            {/* Panel izquierdo */}
+            <div style={{display:'flex',flexDirection:'column',gap:16}}>
+
+              {/* Búsqueda individual */}
+              <div className="card" style={{padding:20}}>
+                <h3 style={{fontSize:14,fontWeight:700,color:'#e5e7eb',margin:'0 0 4px',display:'flex',alignItems:'center',gap:8}}>
+                  {I.search} Consulta Individual
+                </h3>
+                <p style={{fontSize:12,color:'#4b5563',margin:'0 0 14px'}}>Escribe una cédula y presiona Enter</p>
+                <div style={{display:'flex',gap:8}}>
+                  <input
+                    ref={singleRef}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    className="input-field"
+                    placeholder="Ej: 1010101010"
+                    value={singleInput}
+                    onChange={e => setSingleInput(e.target.value.replace(/\D/g,''))}
+                    onKeyDown={runSingle}
+                    style={{flex:1,padding:'10px 14px',fontSize:14,fontFamily:'monospace',letterSpacing:'1px'}}
+                    maxLength={12}
+                    autoFocus
+                  />
+                  <button className="btn-primary" onClick={runSingle}
+                    style={{padding:'10px 16px',borderRadius:12,display:'flex',alignItems:'center',gap:6,fontSize:13,cursor:'pointer'}}>
+                    {I.search}
+                  </button>
+                </div>
+              </div>
+
+              {/* Verificación masiva */}
+              <div className="card" style={{padding:20}}>
+                <h3 style={{fontSize:14,fontWeight:700,color:'#e5e7eb',margin:'0 0 4px',display:'flex',alignItems:'center',gap:8}}>
+                  {I.users} Verificación Masiva
+                </h3>
+                <p style={{fontSize:12,color:'#4b5563',margin:'0 0 14px'}}>Pega una lista de cédulas (una por línea, o separadas por coma)</p>
+                <textarea
+                  className="input-field"
+                  placeholder={"1010101010\n75123456\n52874136\n..."}
+                  value={bulkInput}
+                  onChange={e => setBulkInput(e.target.value)}
+                  style={{width:'100%',minHeight:140,padding:'12px 14px',fontSize:13,fontFamily:'monospace',lineHeight:1.6,resize:'vertical',boxSizing:'border-box'}}
+                />
+                <div style={{display:'flex',gap:8,marginTop:10}}>
+                  <button className="btn-primary" onClick={runBulk} disabled={loading || !bulkInput.trim()}
+                    style={{flex:1,padding:'10px 16px',borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',gap:6,fontSize:13,cursor:'pointer'}}>
+                    {loading ? <><span className="animate-spin">{I.spin}</span> Verificando…</> : <>{I.search} Verificar Lista</>}
+                  </button>
+                  {results.length > 0 && (
+                    <button className="btn-secondary" onClick={clearResults}
+                      style={{padding:'10px 14px',borderRadius:12,display:'flex',alignItems:'center',gap:4,fontSize:12,cursor:'pointer'}}>
+                      {I.trash}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Stats */}
+              {results.length > 0 && (
+                <div style={{display:'flex',gap:10,flexWrap:'wrap'}} className="animate-fadeIn">
+                  <StatCard icon={I.users} value={results.length} label="Total consultadas" color="#94a3b8" />
+                  <StatCard icon={I.shield} value={si} label="Sí testigos" color="#4ade80" />
+                  <StatCard icon={I.x} value={no} label="No registrados" color="#f87171" />
+                </div>
+              )}
+              {results.length > 0 && (
+                <div className="card" style={{padding:16}} className="animate-fadeIn">
+                  <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
+                    <span style={{fontSize:12,color:'#6b7280'}}>Cobertura de testigos</span>
+                    <span style={{fontSize:13,fontWeight:700,color:'#fcd34d'}}>{pct}%</span>
+                  </div>
+                  <div className="progress-bar">
+                    <div className="progress-fill" style={{width:`${pct}%`}} />
+                  </div>
+                </div>
+              )}
+
+              {/* Acciones */}
+              {results.length > 0 && (
+                <div style={{display:'flex',gap:8,flexWrap:'wrap'}} className="animate-fadeIn">
+                  <button className="btn-secondary" onClick={() => downloadCSV(results)}
+                    style={{flex:1,padding:'9px 14px',borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',gap:6,fontSize:12,cursor:'pointer'}}>
+                    {I.down} Exportar CSV
+                  </button>
+                  <button className="btn-secondary" onClick={copyResults}
+                    style={{flex:1,padding:'9px 14px',borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',gap:6,fontSize:12,cursor:'pointer'}}>
+                    {copied ? <>{I.check} ¡Copiado!</> : <>{I.copy} Copiar resultados</>}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Panel derecho: resultados */}
+            <div>
+              {results.length === 0 && !loading && (
+                <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:60,color:'#4b5563',textAlign:'center'}}>
+                  <div style={{fontSize:48,marginBottom:16}}>🗳️</div>
+                  <p style={{fontSize:15,fontWeight:600,color:'#6b7280',margin:0}}>Sin resultados aún</p>
+                  <p style={{fontSize:13,color:'#374151',margin:'8px 0 0'}}>Ingresa una o varias cédulas para verificar si son testigos electorales</p>
+                </div>
+              )}
+              {loading && (
+                <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:60}} className="scan-effect">
+                  <div className="animate-spin" style={{fontSize:36,color:'#f59e0b',marginBottom:16}}>{I.spin}</div>
+                  <p style={{fontSize:14,color:'#f59e0b',fontWeight:600}}>Consultando registros electorales…</p>
+                  <p style={{fontSize:12,color:'#4b5563',marginTop:6}}>{parseBulkCedulas(bulkInput).length} cédulas procesando</p>
+                </div>
+              )}
+              {results.length > 0 && !loading && (
+                <div>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}}>
+                    <h2 style={{fontSize:14,fontWeight:700,color:'#e5e7eb',margin:0,display:'flex',alignItems:'center',gap:8}}>
+                      {I.shield} Resultados de Verificación
+                      <span style={{background:'rgba(245,158,11,0.15)',border:'1px solid rgba(245,158,11,0.3)',color:'#fcd34d',fontSize:11,padding:'2px 8px',borderRadius:20,fontWeight:700}}>
+                        {results.length}
+                      </span>
+                    </h2>
+                    <div style={{fontSize:11,color:'#4b5563'}}>
+                      {si} testigos · {no} no registrados · {inv} inválidas
+                    </div>
+                  </div>
+                  <div style={{display:'flex',flexDirection:'column',gap:10}} className="scrollable results-scroll">
+                    {results.map((r, i) => <ResultCard key={i} r={r} idx={i} />)}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ════ TAB: BASE DE DATOS ════ */}
+        {tab === 'db' && (
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,alignItems:'start'}}>
+            <div style={{display:'flex',flexDirection:'column',gap:16}}>
+
+              <div className="card" style={{padding:24}}>
+                <h3 style={{fontSize:15,fontWeight:700,color:'#e5e7eb',margin:'0 0 6px',display:'flex',alignItems:'center',gap:8}}>
+                  {I.upload} Cargar Base de Datos Oficial
+                </h3>
+                <p style={{fontSize:12,color:'#6b7280',margin:'0 0 16px',lineHeight:1.6}}>
+                  Sube tu archivo CSV con la lista oficial de testigos electorales de tu partido o campaña.
+                  El sistema lo cargará en memoria de forma segura.
+                </p>
+
+                <div style={{background:'rgba(245,158,11,0.04)',border:'2px dashed rgba(245,158,11,0.2)',borderRadius:16,padding:24,textAlign:'center',cursor:'pointer',transition:'all 0.2s'}}
+                  onClick={() => fileRef.current.click()}
+                  onDragOver={e => e.preventDefault()}
+                  onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if(f) { const ev = {target:{files:[f],value:''}}; handleImportCSV({...ev, target:{...ev.target}}); } }}>
+                  <div style={{fontSize:32,marginBottom:8}}>{I.upload}</div>
+                  <p style={{fontSize:14,fontWeight:600,color:'#fcd34d',margin:0}}>Haz clic o arrastra tu CSV aquí</p>
+                  <p style={{fontSize:12,color:'#4b5563',margin:'6px 0 0'}}>Formatos aceptados: .csv, .txt</p>
+                  <input ref={fileRef} type="file" accept=".csv,.txt" style={{display:'none'}} onChange={handleImportCSV} />
+                </div>
+
+                <button className="btn-secondary" onClick={downloadTemplate}
+                  style={{width:'100%',padding:'10px',borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',gap:8,fontSize:13,cursor:'pointer',marginTop:12}}>
+                  {I.file} Descargar plantilla CSV
+                </button>
+
+                {importLog && (
+                  <div className="glass-green" style={{borderRadius:12,padding:14,marginTop:14}} className="animate-fadeIn">
+                    <p style={{margin:0,fontSize:13,fontWeight:700,color:'#4ade80'}}>✓ Importación exitosa: {importLog.file}</p>
+                    <p style={{margin:'6px 0 0',fontSize:12,color:'#6b7280'}}>
+                      {importLog.ok} testigos cargados · {importLog.skip} filas omitidas · {importLog.total} total en archivo
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="card" style={{padding:24}}>
+                <h3 style={{fontSize:15,fontWeight:700,color:'#e5e7eb',margin:'0 0 6px',display:'flex',alignItems:'center',gap:8}}>
+                  {I.info} Formato del CSV
+                </h3>
+                <p style={{fontSize:12,color:'#6b7280',margin:'0 0 14px'}}>Tu archivo CSV debe tener estas columnas exactas (con encabezado):</p>
+                <div style={{background:'rgba(0,0,0,0.4)',borderRadius:12,padding:16,fontFamily:'monospace',fontSize:12,color:'#a5f3fc',lineHeight:1.8,overflowX:'auto'}}>
+                  <div style={{color:'#6b7280',marginBottom:6}}>{'// Primera fila (encabezado):'}</div>
+                  <div>cedula,nombre,mesa,puesto,municipio,partido,dpto</div>
+                  <div style={{color:'#6b7280',margin:'8px 0 4px'}}>{'// Ejemplo de datos:'}</div>
+                  <div style={{color:'#86efac'}}>1010101010,JUAN PÉREZ,001,Colegio Nacional,Bogotá D.C.,Pacto Histórico,Cundinamarca</div>
+                  <div style={{color:'#86efac'}}>75123456,MARÍA GÓMEZ,014,IED San José,Medellín,Centro Democrático,Antioquia</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="card" style={{padding:24}}>
+                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
+                  <h3 style={{fontSize:15,fontWeight:700,color:'#e5e7eb',margin:0,display:'flex',alignItems:'center',gap:8}}>
+                    {I.db} Testigos en Sistema
+                  </h3>
+                  <span style={{background:'rgba(245,158,11,0.15)',border:'1px solid rgba(245,158,11,0.3)',color:'#fcd34d',fontSize:12,padding:'3px 10px',borderRadius:20,fontWeight:700}}>
+                    {Object.keys(mergedDB).length} registros
+                  </span>
+                </div>
+                <div style={{display:'flex',flexDirection:'column',gap:8}} className="scrollable">
+                  {Object.values(mergedDB).slice(0,50).map((t,i) => (
+                    <div key={i} className="animate-slideIn" style={{background:'rgba(255,255,255,0.02)',border:'1px solid rgba(255,255,255,0.05)',borderRadius:12,padding:'10px 14px',display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,animationDelay:`${i*0.03}s`}}>
+                      <div style={{display:'flex',gap:10,alignItems:'center',minWidth:0}}>
+                        <div style={{background:'rgba(99,102,241,0.1)',border:'1px solid rgba(99,102,241,0.2)',borderRadius:8,padding:'4px 8px',fontFamily:'monospace',fontSize:11,color:'#a5b4fc',fontWeight:700,flexShrink:0}}>
+                          {t.cedula}
+                        </div>
+                        <div style={{minWidth:0}}>
+                          <div style={{fontSize:12,fontWeight:600,color:'#d1d5db',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{t.nombre}</div>
+                          <div style={{fontSize:11,color:'#6b7280',marginTop:2}}>{t.municipio} · Mesa {t.mesa}</div>
+                        </div>
+                      </div>
+                      <div style={{flexShrink:0}}>
+                        <span className="tag-partido" style={{fontSize:9}}>{t.partido?.split(' ')[0]}</span>
+                      </div>
+                    </div>
+                  ))}
+                  {Object.keys(mergedDB).length > 50 && (
+                    <div style={{textAlign:'center',padding:12,fontSize:12,color:'#4b5563'}}>
+                      + {Object.keys(mergedDB).length - 50} registros más…
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+      </div>
+
+      {/* Footer */}
+      <div className="colombia-bar" style={{marginTop:24}} />
+      <footer style={{textAlign:'center',padding:'14px',fontSize:11,color:'#374151'}}>
+        VerificaTestigo Colombia 2026 · Segunda Vuelta Electoral · Sistema de Verificación de Testigos
+        <br /><span style={{color:'#1f2937'}}>Los datos son procesados localmente. No se envía información a servidores externos.</span>
+      </footer>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+  </script>
+</body>
+</html>
